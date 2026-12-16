@@ -25,71 +25,34 @@ public class InventorySteps {
         getInventoryPage().selectSortOption(optionText);
     }
 
-    @Then("items should be sorted in alphabetical order from A to Z")
-    public void itemsShouldBeSortedAlphabeticallyAtoZ() {
-        logger.info("Step: verifying items are sorted in alphabetical order (A to Z)");
-        List<String> actualNames = getInventoryPage().getProductNames();
-        assertThat(actualNames)
-                .as("Product list should not be empty")
-                .isNotEmpty();
+    @Then("items should be sorted according to {string}")
+    public void itemsShouldBeSortedAccordingTo(String sortOption) {
+        logger.info("Step: verifying items are sorted according to '{}'", sortOption);
+        InventoryPage inventoryPage = getInventoryPage();
 
-        List<String> expectedSortedNames = actualNames.stream().sorted().toList();
-        logger.info("Expected: {}, Actual: {}", expectedSortedNames, actualNames);
-
-        assertThat(actualNames)
-                .as("Items should be sorted alphabetically from A to Z")
-                .containsExactlyElementsOf(expectedSortedNames);
+        switch (sortOption) {
+            case "Name (A to Z)" ->
+                    assertItemsSorted(inventoryPage.getProductNames(), Comparator.naturalOrder(), "Product names");
+            case "Name (Z to A)" ->
+                    assertItemsSorted(inventoryPage.getProductNames(), Comparator.reverseOrder(), "Product names");
+            case "Price (low to high)" ->
+                    assertItemsSorted(inventoryPage.getProductPrices(), Comparator.naturalOrder(), "Product prices");
+            case "Price (high to low)" ->
+                    assertItemsSorted(inventoryPage.getProductPrices(), Comparator.reverseOrder(), "Product prices");
+            default -> throw new IllegalArgumentException("Unsupported sorting option: " + sortOption);
+        }
     }
 
-    @Then("items should be sorted in reverse alphabetical order from Z to A")
-    public void itemsShouldBeSortedInReverseAlphabeticalOrderZtoA() {
-        logger.info("Step: verifying items are sorted in reverse alphabetical order (Z to A)");
-        List<String> actualNames = getInventoryPage().getProductNames();
-        assertThat(actualNames)
-                .as("Product list should not be empty")
+    private <T extends Comparable<? super T>> void assertItemsSorted(
+            List<T> actualItems, Comparator<? super T> comparator, String description) {
+        assertThat(actualItems)
+                .as("%s should not be empty", description)
                 .isNotEmpty();
 
-        List<String> expectedSortedNames = actualNames.stream()
-                .sorted(Comparator.reverseOrder())
-                .toList();
-        logger.info("Expected: {}, Actual: {}", expectedSortedNames, actualNames);
-
-        assertThat(actualNames)
-                .as("Items should be sorted in reverse alphabetical order from Z to A")
-                .containsExactlyElementsOf(expectedSortedNames);
-    }
-
-    @Then("items should be sorted by price from low to high")
-    public void itemsShouldBeSortedByPriceFromLowToHigh() {
-        logger.info("Step: verifying items are sorted by price (low to high)");
-        List<Double> actualPrices = getInventoryPage().getProductPrices();
-        assertThat(actualPrices)
-                .as("Price list should not be empty")
-                .isNotEmpty();
-
-        List<Double> expectedSortedPrices = actualPrices.stream().sorted().toList();
-        logger.info("Expected: {}, Actual: {}", expectedSortedPrices, actualPrices);
-
-        assertThat(actualPrices)
-                .as("Items should be sorted by price from low to high")
-                .containsExactlyElementsOf(expectedSortedPrices);
-    }
-
-    @Then("items should be sorted by price from high to low")
-    public void itemsShouldBeSortedByPriceFromHighToLow() {
-        logger.info("Step: verifying items are sorted by price (high to low)");
-        List<Double> actualPrices = getInventoryPage().getProductPrices();
-        assertThat(actualPrices)
-                .as("Price list should not be empty")
-                .isNotEmpty();
-
-        List<Double> expectedSortedPrices = actualPrices.stream()
-                .sorted(Comparator.reverseOrder())
-                .toList();
-        logger.info("Expected: {}, Actual: {}", expectedSortedPrices, actualPrices);
-
-        assertThat(actualPrices)
-                .as("Items should be sorted by price from high to low")
-                .containsExactlyElementsOf(expectedSortedPrices);
+        List<T> expectedItems = actualItems.stream().sorted(comparator).toList();
+        logger.info("Expected: {}, Actual: {}", expectedItems, actualItems);
+        assertThat(actualItems)
+                .as("%s should be sorted", description)
+                .containsExactlyElementsOf(expectedItems);
     }
 }

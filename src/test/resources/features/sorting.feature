@@ -8,22 +8,13 @@ Feature: Product Sorting Functionality
     Given the user is on the SauceDemo login page
     And the user logs in as standard_user
 
-  @uc-1
-  Scenario: UC-1 Sort by Name (A to Z)
-    When the user selects "Name (A to Z)" in sorting dropdown
-    Then items should be sorted in alphabetical order from A to Z
+  Scenario Outline: UC-<case> Sort by <sortOption>
+    When the user selects "<sortOption>" in sorting dropdown
+    Then items should be sorted according to "<sortOption>"
 
-  @uc-2
-  Scenario: UC-2 Sort by Name (Z to A)
-    When the user selects "Name (Z to A)" in sorting dropdown
-    Then items should be sorted in reverse alphabetical order from Z to A
-
-  @uc-3
-  Scenario: UC-3 Sort by Price (low to high)
-    When the user selects "Price (low to high)" in sorting dropdown
-    Then items should be sorted by price from low to high
-
-  @uc-4
-  Scenario: UC-4 Sort by Price (high to low)
-    When the user selects "Price (high to low)" in sorting dropdown
-    Then items should be sorted by price from high to low
+    Examples:
+      | case | sortOption              |
+      | 1    | Name (A to Z)           |
+      | 2    | Name (Z to A)           |
+      | 3    | Price (low to high)     |
+      | 4    | Price (high to low)     |
