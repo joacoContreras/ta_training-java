@@ -41,14 +41,16 @@ Automated end-to-end test suite for [SauceDemo](https://www.saucedemo.com) sorti
 
 ## Implemented Use Cases
 
-All scenarios are defined in `src/test/resources/features/sorting.feature` using Gherkin syntax (`Given-When-Then`):
+The four sorting variants are defined in `src/test/resources/features/sorting.feature` using one Gherkin `Scenario Outline` and an `Examples` table. The `Background` logs in for each generated scenario; each Examples row supplies the UC number and sort option, which is used by both the selection and verification steps. This keeps the scenario flow and step implementation shared across all variants.
 
-| Use Case | Scenario | Description |
+| Use Case | Sort option | Verification |
 | :--- | :--- | :--- |
-| **UC-1** | `UC-1 Sort by Name (A to Z)` | Login as `standard_user`, select "Name (A to Z)", verify items are in alphabetical order (A → Z). |
-| **UC-2** | `UC-2 Sort by Name (Z to A)` | Login as `standard_user`, select "Name (Z to A)", verify items are in reverse alphabetical order (Z → A). |
-| **UC-3** | `UC-3 Sort by Price (low to high)` | Login as `standard_user`, select "Price (low to high)", verify items are sorted by price ascending (low → high). |
-| **UC-4** | `UC-4 Sort by Price (high to low)` | Login as `standard_user`, select "Price (high to low)", verify items are sorted by price descending (high → low). |
+| **UC-1** | `Name (A to Z)` | Product names are in alphabetical order (A → Z). |
+| **UC-2** | `Name (Z to A)` | Product names are in reverse alphabetical order (Z → A). |
+| **UC-3** | `Price (low to high)` | Product prices are in ascending order (low → high). |
+| **UC-4** | `Price (high to low)` | Product prices are in descending order (high → low). |
+
+The `case` column supplies the UC number in each generated scenario name (`UC-<case>`), while `sortOption` selects the dropdown option and determines which ordering assertion is applied.
 
 ---
 
@@ -89,6 +91,11 @@ You can run only the Chrome suite or only the Edge suite:
 **Run Edge tests only:**
 ```powershell
 .\mvnw.cmd test -Dtest=EdgeCucumberTestRunner
+```
+
+To run only scenarios tagged `@sorting`:
+```powershell
+.\mvnw.cmd test -Dcucumber.filter.tags=@sorting
 ```
 
 ---
